@@ -117,6 +117,15 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
   #cards .ex{font-size:11px}.legend{font-size:11px;margin-top:6px}
   .topes{break-inside:avoid;padding:8px 12px;font-size:12px}
 }
+.tabs{display:flex;gap:6px;margin:10px 0 12px}
+.tabs button{min-height:40px;padding:0 18px;font-size:15px;border-radius:99px;background:rgba(255,255,255,.16);color:#fff}
+.tabs button[aria-selected=true]{background:#fff;color:#8A001A}
+.req{max-width:1240px;margin:0 auto;padding-top:20px}
+.req[hidden]{display:none}
+.reqh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.reqh h2{margin:0;font-size:21px}.reqh a{color:var(--acc);font-weight:600}
+#reqf{width:100%;height:calc(100vh - 150px);min-height:600px;border:1px solid var(--line);border-radius:14px;background:#fff}
+@media print{.tabs,.req{display:none!important}}
 .foot{color:var(--mut);font-size:13px;max-width:1240px;margin:28px auto 0}
 @media(max-width:600px){.blk{font-size:12px;padding:3px 4px}.gh div{font-size:12px;padding:8px 2px}}
 </style>
@@ -124,15 +133,26 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
 <body>
 <header class="top band"><div class="wrap">
   <h1>Programación 2027 1er semestre</h1>
+  <nav class="tabs" role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" id="t-h" aria-controls="tab-horario" aria-selected="true">Horario</button>
+    <button type="button" role="tab" id="t-r" aria-controls="tab-req" aria-selected="false">Requisitos</button>
+  </nav>
+  <div id="hctl">
   <p>Elige tu malla y marca en el listado los NRC que vas a tomar. Verás sus clases y ayudantías en tu semana, los topes de horario y el total de créditos.</p>
   <div class="sels">
     <label>Malla<select id="sm"><option value="">Elige tu malla</option></select></label>
   </div>
   <div class="hint">Período 202710</div>
   <div class="chips" id="chips"></div>
+  </div>
 </div></header>
 
-<section class="band">
+<section class="band req" id="tab-req" role="tabpanel" aria-labelledby="t-r" hidden>
+  <div class="reqh"><h2>Requisitos · Ingeniería Comercial, Malla 2027</h2><a href="https://mallaicom2027.netlify.app/" target="_blank" rel="noopener">Abrir en una pestaña nueva ↗</a></div>
+  <iframe id="reqf" title="Malla 2027 con prerrequisitos" data-src="https://mallaicom2027.netlify.app/" loading="lazy"></iframe>
+</section>
+
+<section class="band" id="tab-horario" role="tabpanel" aria-labelledby="t-h">
   <div class="msg" id="msg" role="status"></div>
   <div class="pick" id="pick" hidden>
     <div class="pickh"><h2 id="pickt"></h2><div class="pf"><select id="ps" aria-label="Filtrar por semestre"><option value="">Todos los semestres</option></select><input id="pf" type="search" placeholder="Buscar curso, NRC o profesor" aria-label="Buscar curso, NRC o profesor"></div></div>
@@ -245,6 +265,14 @@ function drawTopes(list){const box=document.getElementById('topes'),cs=clashes(l
   const nm=x=>`${esc(nomTxt(x.r))} (NRC ${esc(x.n)}${x.lab?', '+esc(x.lab.toLowerCase()):''})`;
   box.innerHTML=`<strong>⚠ ${cs.length===1?'Hay 1 tope de horario':'Hay '+cs.length+' topes de horario'}</strong><ul>${cs.map(c=>`<li><b>${c.tipo==='Examen'?'Tope de examen':'Tope de clases'} · ${esc(c.cuando)}:</b> ${nm(c.a)} y ${nm(c.b)}</li>`).join('')}</ul>`}
 document.getElementById('pdf').addEventListener('click',()=>{const t=document.title;document.title='Horario 2027-1 '+(PNOM[sm.value]||'');document.getElementById('pmalla').textContent=PNOM[sm.value]||'';window.print();setTimeout(()=>{document.title=t},500)});
+function tab(r){const h=document.getElementById('tab-horario'),q=document.getElementById('tab-req'),f=document.getElementById('reqf');
+  h.hidden=r;q.hidden=!r;document.getElementById('hctl').hidden=r;
+  document.getElementById('t-h').setAttribute('aria-selected',!r);document.getElementById('t-r').setAttribute('aria-selected',r);
+  if(r&&!f.src)f.src=f.dataset.src;
+  history.replaceState(null,'',r?'#requisitos':location.pathname+location.search)}
+document.getElementById('t-h').addEventListener('click',()=>tab(false));
+document.getElementById('t-r').addEventListener('click',()=>tab(true));
+if(location.hash==='#requisitos')tab(true);
 function render(){document.getElementById('acts').hidden=!sel.length;document.getElementById('pmalla').textContent=PNOM[sm.value]||'';const l=items();drawGrid(l);drawTopes(l);drawCards(l);drawChips();drawPick();save()}
 let msgLocked=false;const setMsg=t=>{document.getElementById('msg').textContent=t};
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;sel=sel.filter(n=>n!==b.dataset.n);setMsg('');render()});
