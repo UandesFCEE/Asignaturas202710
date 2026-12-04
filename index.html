@@ -170,7 +170,7 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
   </div>
   <div class="main">
     <div>
-      <div class="acts" id="acts" hidden><h2>Tu horario</h2><button type="button" id="pdf">Descargar horario en PDF</button></div>
+      <div class="acts" id="acts" hidden><h2>Tu horario</h2></div>
       <div class="ptitle">Programación 2027 1er semestre · <span id="pmalla"></span></div>
       <div class="topes" id="topes" role="alert" hidden></div>
       <div class="grid" id="grid"></div>
@@ -277,7 +277,6 @@ const fmtM=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart
 function drawTopes(list){const box=document.getElementById('topes'),cs=clashes(list);box.hidden=!cs.length;if(!cs.length){box.innerHTML='';return}
   const nm=x=>`${esc(nomTxt(x.r))} (NRC ${esc(x.n)}${x.lab?', '+esc(x.lab.toLowerCase()):''})`;
   box.innerHTML=`<strong>⚠ ${cs.length===1?'Hay 1 tope de horario':'Hay '+cs.length+' topes de horario'}</strong><ul>${cs.map(c=>`<li><b>${c.tipo==='Examen'?'Tope de examen':'Tope de clases'} · ${esc(c.cuando)}:</b> ${nm(c.a)} y ${nm(c.b)}</li>`).join('')}</ul>`}
-document.getElementById('pdf').addEventListener('click',()=>{const t=document.title;document.title='Horario 2027-1 '+(PNOM[sm.value]||'');document.getElementById('pmalla').textContent=PNOM[sm.value]||'';window.print();setTimeout(()=>{document.title=t},500)});
 const TABS=[['t-h','tab-horario',''],['t-r','tab-req','#requisitos'],['t-t','tab-tra','#transicion']];
 function tab(id){for(const[t,p,h]of TABS){const on=t===id,el=document.getElementById(p);el.hidden=!on;document.getElementById(t).setAttribute('aria-selected',on);
     const f=el.querySelector('iframe');if(on&&f&&!f.src)f.src=f.dataset.src;if(on)history.replaceState(null,'',h||location.pathname+location.search)}
