@@ -128,7 +128,7 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
     </div>
     <div id="cards"></div>
   </div>
-  <p class="foot">Horario sujeto a cambios. Ante dudas, consulta con Dirección de Alumnos. Actualizado: 04-12-2026 15:25.</p>
+  <p class="foot">Horario sujeto a cambios. Ante dudas, consulta con Dirección de Alumnos. Actualizado: 04-12-2026 15:30.</p>
 </section>
 
 <script>
@@ -188,12 +188,12 @@ const dshort=r=>sessions(r).filter(s=>s.k==='cl').map(s=>cap(s.d).slice(0,3)+' '
 function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hidden=!p;if(!p)return;
   const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),f=norm(pf.value.trim());
   const sems=[...new Set(DATA.flatMap(r=>r.malla.filter(m=>mparts(m)[0]===p).flatMap(m=>{const b=mparts(m)[1],n=nums(b),o=n.map(x=>'semestre '+x);if(/Bachillerato/.test(b))o.push('Bachillerato');if(/Minor/.test(b)&&n.length)o.push('Minor');return o.length?o:[b]})))].sort((a,b)=>semKey(a)-semKey(b)||a.localeCompare(b));
-  if(ps.dataset.p!==p){const keep=ps.value;ps.innerHTML='<option value="">Todos los semestres</option>'+sems.map(x=>`<option value="${esc(x)}">${esc(semLab(x))}</option>`).join('');ps.value=sems.includes(keep)?keep:'';ps.dataset.p=p}
-  const sv=ps.value,semOk=b=>sv===''||b===sv||(nums(sv).length===1&&nums(b).includes(nums(sv)[0]))||((sv==='Bachillerato'||sv==='Minor')&&b.includes(sv));
+  if(ps.dataset.p!==p){const keep=ps.value;ps.innerHTML='<option value="">Todos los semestres</option>'+sems.map(x=>`<option value="${esc(x||'__sin')}">${esc(semLab(x))}</option>`).join('');ps.value=[...ps.options].some(o=>o.value===keep)?keep:'';ps.dataset.p=p}
+  const sv=ps.value,semOk=b=>sv===''||(sv==='__sin'?b==='':b===sv)||(nums(sv).length===1&&nums(b).includes(nums(sv)[0]))||((sv==='Bachillerato'||sv==='Minor')&&b.includes(sv));
   let rs=DATA.filter(r=>r.malla.some(m=>{const[a,b]=mparts(m);return a===p&&semOk(b)}));
   if(f)rs=rs.filter(r=>norm(r.curso+' '+r.sigla+' '+r.nrc+' '+r.prof1+' '+r.prof2).includes(f));
   rs.sort((a,b)=>a.curso.localeCompare(b.curso,'es')||(+a.sec||0)-(+b.sec||0));
-  document.getElementById('pickt').textContent=`${pnom(p)}${sv?' · '+semLab(sv):''}: ${rs.length} NRC`;
+  document.getElementById('pickt').textContent=`${pnom(p)}${sv?' · '+semLab(sv==='__sin'?'':sv):''}: ${rs.length} NRC`;
   document.getElementById('plist').innerHTML=rs.length?`<table class="nt stack"><thead><tr><th></th><th>NRC</th><th>Curso</th><th>Sección</th><th>Profesor</th><th>Clases</th></tr></thead><tbody>${rs.map(r=>{const on=sel.includes(r.nrc);
     return `<tr class="${on?'on':''}"><td><button type="button" class="sec" data-n="${esc(r.nrc)}" aria-pressed="${on}" aria-label="${on?'Quitar':'Agregar'} NRC ${esc(r.nrc)}">${on?'✓':'+'}</button></td><td class="nn">${esc(r.nrc)}</td><td>${esc(cap(r.curso))}<small>${esc(r.sigla)}</small></td><td>${esc(r.sec)}</td><td>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</td><td class="hh">${esc(dshort(r)||'Por confirmar')}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay NRC que coincidan.</div>'}
 sm.addEventListener('change',()=>{pf.value='';drawPick();try{localStorage.setItem('nrcMalla',sm.value)}catch(e){}});
