@@ -191,7 +191,8 @@ sm.innerHTML+=progs.map(p=>`<option value="${esc(p)}">${esc(pnom(p))}</option>`)
 const nom=r=>r.nom[sm.value]||Object.values(r.nom)[0]||r.curso;
 const menDe=r=>{const p=r.nom[sm.value]?sm.value:Object.keys(r.nom)[0];return (r.men||{})[p]||''};
 const MCOL={'estrategia':'--m-estrategia','macro y finanzas':'--m-macro','marketing':'--m-marketing','economía':'--m-economia','adm':'--m-adm'};
-function col(n,i){const m=(byNrc[n]||[]).map(menDe).find(Boolean);return m?`var(${MCOL[m.toLowerCase()]||'--m-otra'})`:`var(${COLORS[i%COLORS.length]})`}
+const menN=n=>(byNrc[n]||[]).map(menDe).find(Boolean);
+function col(n){const m=menN(n);if(m)return `var(${MCOL[m.toLowerCase()]||'--m-otra'})`;const k=sel.filter(x=>!menN(x)).indexOf(n);return `var(${COLORS[Math.max(k,0)%COLORS.length]})`}
 const nomTxt=r=>{const p=r.nom[sm.value]?sm.value:Object.keys(r.nom)[0],m=(r.men||{})[p];return cap(nom(r))+(m?' – Mención '+m:'')};
 const dshort=r=>sessions(r).filter(s=>s.k==='cl').map(s=>cap(s.d).slice(0,3)+' '+(fmtH(s.h).split('–')[0])).join(' · ');
 function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hidden=!p;if(!p)return;
