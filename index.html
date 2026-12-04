@@ -85,7 +85,7 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
 .plist{max-height:460px;overflow-y:auto}
 .nt{width:100%;border-collapse:collapse;font-size:15px}.nt th{position:sticky;top:0;background:var(--bg);text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
 .nt td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.nt td small{display:block;color:var(--mut);font-size:13px}
-.nt .nn{font-weight:700;font-variant-numeric:tabular-nums}.nt .hh{white-space:nowrap;color:var(--mut)}.nt tr.on{background:var(--soft)}
+.nt .ayl{color:var(--mut);font-size:13px;white-space:nowrap}.nt .nn{font-weight:700;font-variant-numeric:tabular-nums}.nt .hh{white-space:nowrap;color:var(--mut)}.nt tr.on{background:var(--soft)}
 .nt .sec{width:44px;height:44px;align-items:center;justify-content:center;padding:0;font-size:20px;font-weight:700}
 @media(max-width:600px){.nt .hh{white-space:normal}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}}
 .course{padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -194,7 +194,7 @@ const MCOL={'estrategia':'--m-estrategia','macro y finanzas':'--m-macro','market
 const menN=n=>(byNrc[n]||[]).map(menDe).find(Boolean);
 function col(n){const m=menN(n);if(m)return `var(${MCOL[m.toLowerCase()]||'--m-otra'})`;const k=sel.filter(x=>!menN(x)).indexOf(n);return `var(${COLORS[Math.max(k,0)%COLORS.length]})`}
 const nomTxt=r=>{const p=r.nom[sm.value]?sm.value:Object.keys(r.nom)[0],m=(r.men||{})[p];return cap(nom(r))+(m?' – Mención '+m:'')};
-const dshort=r=>sessions(r).filter(s=>s.k==='cl').map(s=>cap(s.d).slice(0,3)+' '+(fmtH(s.h).split('–')[0])).join(' · ');
+const dshort=(r,k='cl')=>sessions(r).filter(s=>s.k===k).map(s=>cap(s.d).slice(0,3)+' '+(fmtH(s.h).split('–')[0])).join(' · ');
 function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hidden=!p;if(!p)return;
   const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),f=norm(pf.value.trim());
   const sems=[...new Set(DATA.flatMap(r=>r.malla.filter(m=>mparts(m)[0]===p).flatMap(m=>{const b=mparts(m)[1],n=nums(b),o=n.map(x=>'semestre '+x);if(/Minor/.test(b)&&n.length)o.push('Minor');return o.length?o:[b]})))].sort((a,b)=>semKey(a)-semKey(b)||a.localeCompare(b));
@@ -204,8 +204,8 @@ function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hid
   if(f)rs=rs.filter(r=>norm(nomTxt(r)+' '+r.sigla+' '+r.nrc+' '+r.prof1+' '+r.prof2).includes(f));
   rs.sort((a,b)=>nom(a).localeCompare(nom(b),'es')||(+a.sec||0)-(+b.sec||0));
   document.getElementById('pickt').textContent=`${pnom(p)}${sv?' · '+semLab(sv==='__sin'?'':sv):''}`;
-  document.getElementById('plist').innerHTML=rs.length?`<table class="nt stack"><thead><tr><th></th><th>NRC</th><th>Curso</th><th>Sección</th><th>Profesor</th><th>Clases</th></tr></thead><tbody>${rs.map(r=>{const on=sel.includes(r.nrc);
-    return `<tr class="${on?'on':''}"><td><button type="button" class="sec" data-n="${esc(r.nrc)}" aria-pressed="${on}" aria-label="${on?'Quitar':'Agregar'} NRC ${esc(r.nrc)}">${on?'✓':'+'}</button></td><td class="nn">${esc(r.nrc)}</td><td>${esc(nomTxt(r))}<small>${esc(r.sigla)}</small></td><td>${esc(r.sec)}</td><td>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</td><td class="hh">${esc(dshort(r)||'Por confirmar')}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay NRC que coincidan.</div>'}
+  document.getElementById('plist').innerHTML=rs.length?`<table class="nt stack"><thead><tr><th></th><th>NRC</th><th>Curso</th><th>Sección</th><th>Profesor</th><th>Clases y ayudantía</th></tr></thead><tbody>${rs.map(r=>{const on=sel.includes(r.nrc);
+    return `<tr class="${on?'on':''}"><td><button type="button" class="sec" data-n="${esc(r.nrc)}" aria-pressed="${on}" aria-label="${on?'Quitar':'Agregar'} NRC ${esc(r.nrc)}">${on?'✓':'+'}</button></td><td class="nn">${esc(r.nrc)}</td><td>${esc(nomTxt(r))}<small>${esc(r.sigla)}</small></td><td>${esc(r.sec)}</td><td>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</td><td class="hh">${esc(dshort(r)||'Por confirmar')}${dshort(r,'ay')?`<small class="ayl">Ayudantía: ${esc(dshort(r,'ay'))}</small>`:''}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay NRC que coincidan.</div>'}
 sm.addEventListener('change',()=>{pf.value='';drawPick();try{localStorage.setItem('nrcMalla',sm.value)}catch(e){}});
 pf.addEventListener('input',drawPick);
 ps.addEventListener('change',drawPick);
