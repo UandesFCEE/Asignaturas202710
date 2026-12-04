@@ -186,7 +186,7 @@ const progs=[...new Set(DATA.flatMap(r=>r.malla.map(m=>mparts(m)[0])))].sort((a,
 const PNOM={MN:'Ing Comercial - Malla nueva',MA:'Ing Comercial - Malla antigua',EAI:'Int. Business',EAC:'Int. Business - articulación'};const pnom=p=>PNOM[p]||p;
 sm.innerHTML+=progs.map(p=>`<option value="${esc(p)}">${esc(pnom(p))}</option>`).join('');
 const nom=r=>r.nom[sm.value]||Object.values(r.nom)[0]||r.curso;
-const nomTxt=r=>{const p=r.nom[sm.value]?sm.value:Object.keys(r.nom)[0],m=(r.men||{})[p];return nomTxt(r)+(m?' – Mención '+m:'')};
+const nomTxt=r=>{const p=r.nom[sm.value]?sm.value:Object.keys(r.nom)[0],m=(r.men||{})[p];return cap(nom(r))+(m?' – Mención '+m:'')};
 const dshort=r=>sessions(r).filter(s=>s.k==='cl').map(s=>cap(s.d).slice(0,3)+' '+(fmtH(s.h).split('–')[0])).join(' · ');
 function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hidden=!p;if(!p)return;
   const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),f=norm(pf.value.trim());
