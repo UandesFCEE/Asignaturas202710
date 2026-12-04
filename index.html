@@ -100,6 +100,23 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
 .topes strong{color:light-dark(#8A001A,#ff9aa5);font-size:18px}.topes ul{margin:6px 0 0;padding-left:20px}.topes li{margin:4px 0}.topes li b{color:light-dark(#8A001A,#ffc2c8)}
 .blk.clash::after{content:"⚠ Tope";position:absolute;right:3px;bottom:2px;font-size:10px;font-weight:700;background:#fff;color:#8A001A;border-radius:4px;padding:0 4px;white-space:nowrap}
 .blk{hyphens:auto}
+.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}.acts h2{margin:0;font-size:21px}
+.acts button{min-height:44px;font-size:15px}.acts button:focus-visible{outline:3px solid #CE0019}
+.ptitle{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  :root{color-scheme:light}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body{font-size:12px;background:#fff;color:#131E29}
+  .top,.pick,.msg,.acts,.foot,.blk.clash::after{display:none!important}
+  .band{padding:0}
+  .ptitle{display:block;font-size:16px;font-weight:700;margin:0 0 8px;color:#131E29}
+  .grid{border-color:#ccc;break-inside:avoid}
+  .blk{font-size:9.5px}.blk b{font-size:10px}
+  #cards{margin-top:14px;break-before:auto}#cards li{font-size:12px;padding:5px 4px 5px 10px;break-inside:avoid}
+  #cards .ex{font-size:11px}.legend{font-size:11px;margin-top:6px}
+  .topes{break-inside:avoid;padding:8px 12px;font-size:12px}
+}
 .foot{color:var(--mut);font-size:13px;max-width:1240px;margin:28px auto 0}
 @media(max-width:600px){.blk{font-size:12px;padding:3px 4px}.gh div{font-size:12px;padding:8px 2px}}
 </style>
@@ -123,6 +140,8 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
   </div>
   <div class="main">
     <div>
+      <div class="acts" id="acts" hidden><h2>Tu horario</h2><button type="button" id="pdf">Descargar horario en PDF</button></div>
+      <div class="ptitle">Programación 2027 1er semestre · <span id="pmalla"></span></div>
       <div class="topes" id="topes" role="alert" hidden></div>
       <div class="grid" id="grid"></div>
       <div class="legend"><span>Clase (color del curso)</span><span class="l2">Ayudantía (gris, con borde del color del curso)</span><span class="lm">Cursos de una misma mención: mismo color</span></div>
@@ -225,7 +244,8 @@ const fmtM=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart
 function drawTopes(list){const box=document.getElementById('topes'),cs=clashes(list);box.hidden=!cs.length;if(!cs.length){box.innerHTML='';return}
   const nm=x=>`${esc(nomTxt(x.r))} (NRC ${esc(x.n)}${x.lab?', '+esc(x.lab.toLowerCase()):''})`;
   box.innerHTML=`<strong>⚠ ${cs.length===1?'Hay 1 tope de horario':'Hay '+cs.length+' topes de horario'}</strong><ul>${cs.map(c=>`<li><b>${c.tipo==='Examen'?'Tope de examen':'Tope de clases'} · ${esc(c.cuando)}:</b> ${nm(c.a)} y ${nm(c.b)}</li>`).join('')}</ul>`}
-function render(){const l=items();drawGrid(l);drawTopes(l);drawCards(l);drawChips();drawPick();save()}
+document.getElementById('pdf').addEventListener('click',()=>{const t=document.title;document.title='Horario 2027-1 '+(PNOM[sm.value]||'');document.getElementById('pmalla').textContent=PNOM[sm.value]||'';window.print();setTimeout(()=>{document.title=t},500)});
+function render(){document.getElementById('acts').hidden=!sel.length;document.getElementById('pmalla').textContent=PNOM[sm.value]||'';const l=items();drawGrid(l);drawTopes(l);drawCards(l);drawChips();drawPick();save()}
 let msgLocked=false;const setMsg=t=>{document.getElementById('msg').textContent=t};
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;sel=sel.filter(n=>n!==b.dataset.n);setMsg('');render()});
 render();
