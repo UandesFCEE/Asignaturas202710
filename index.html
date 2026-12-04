@@ -196,7 +196,7 @@ function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hid
   let rs=DATA.filter(r=>r.malla.some(m=>{const[a,b]=mparts(m);return a===p&&semOk(b)}));
   if(f)rs=rs.filter(r=>norm(nomTxt(r)+' '+r.sigla+' '+r.nrc+' '+r.prof1+' '+r.prof2).includes(f));
   rs.sort((a,b)=>nom(a).localeCompare(nom(b),'es')||(+a.sec||0)-(+b.sec||0));
-  document.getElementById('pickt').textContent=`${pnom(p)}${sv?' · '+semLab(sv==='__sin'?'':sv):''}: ${rs.length} NRC`;
+  document.getElementById('pickt').textContent=`${pnom(p)}${sv?' · '+semLab(sv==='__sin'?'':sv):''}`;
   document.getElementById('plist').innerHTML=rs.length?`<table class="nt stack"><thead><tr><th></th><th>NRC</th><th>Curso</th><th>Sección</th><th>Profesor</th><th>Clases</th></tr></thead><tbody>${rs.map(r=>{const on=sel.includes(r.nrc);
     return `<tr class="${on?'on':''}"><td><button type="button" class="sec" data-n="${esc(r.nrc)}" aria-pressed="${on}" aria-label="${on?'Quitar':'Agregar'} NRC ${esc(r.nrc)}">${on?'✓':'+'}</button></td><td class="nn">${esc(r.nrc)}</td><td>${esc(nomTxt(r))}<small>${esc(r.sigla)}</small></td><td>${esc(r.sec)}</td><td>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</td><td class="hh">${esc(dshort(r)||'Por confirmar')}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay NRC que coincidan.</div>'}
 sm.addEventListener('change',()=>{pf.value='';drawPick();try{localStorage.setItem('nrcMalla',sm.value)}catch(e){}});
