@@ -85,7 +85,7 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
 .plist{max-height:460px;overflow-y:auto}
 .nt{width:100%;border-collapse:collapse;font-size:15px}.nt th{position:sticky;top:0;background:var(--bg);text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
 .nt td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.nt td small{display:block;color:var(--mut);font-size:13px}
-.rq{color:var(--mut);font-size:.88em;font-style:italic;font-weight:400}.cnom{font-weight:700}.nt .ayl{color:var(--mut);font-size:13px;white-space:nowrap}.nt .nn{font-weight:700;font-variant-numeric:tabular-nums}.nt .hh{white-space:nowrap;color:var(--mut)}.nt tr.on{background:var(--soft)}
+.rq{display:block;color:var(--mut);font-size:.88em;font-style:italic;font-weight:400;margin-top:1px}.cod{color:var(--mut);font-size:.85em;font-weight:500;white-space:nowrap;margin-left:4px}.cnom{font-weight:700}.nt .ayl{color:var(--mut);font-size:13px;white-space:nowrap}.nt .nn{font-weight:700;font-variant-numeric:tabular-nums}.nt .hh{white-space:nowrap;color:var(--mut)}.nt tr.on{background:var(--soft)}
 .nt .sec{width:44px;height:44px;align-items:center;justify-content:center;padding:0;font-size:20px;font-weight:700}
 @media(max-width:600px){.nt .hh{white-space:normal}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}}
 .course{padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -230,7 +230,7 @@ function drawCards(list){const c=document.getElementById('cards');
   if(!sel.length){c.innerHTML='';return}
   const rs=sel.flatMap((n,i)=>(byNrc[n]||[]).map(r=>({n,i,r})));
   const tot=rs.reduce((t,x)=>t+(x.r.cr||0),0),falta=rs.filter(x=>x.r.cr==null).length;
-  c.innerHTML=`<h2>Cursos escogidos</h2><ul>${rs.map(({n,i,r})=>`<li style="--k:${col(n,i)}"><div class="cn"><span><b class="cnom">${esc(nomTxt(r))}</b>${reqH(r)}</span><span class="nr"><b>NRC ${esc(n)}</b><em>${r.cr==null?'CR por confirmar':esc(r.cr)+' CR'}</em></span></div><div class="ex">${exTxt(r)}</div></li>`).join('')}</ul>
+  c.innerHTML=`<h2>Cursos escogidos</h2><ul>${rs.map(({n,i,r})=>`<li style="--k:${col(n,i)}"><div class="cn"><span><b class="cnom">${esc(nomTxt(r))}</b>${codH(r)}${reqH(r)}</span><span class="nr"><b>NRC ${esc(n)}</b><em>${r.cr==null?'CR por confirmar':esc(r.cr)+' CR'}</em></span></div><div class="ex">${exTxt(r)}</div></li>`).join('')}</ul>
   <p class="tot">Total: <b>${tot} créditos</b>${falta?` <small>(${falta===1?'1 curso sin':falta+' cursos sin'} créditos informados)</small>`:''}</p>`}
 function drawChips(){document.getElementById('chips').innerHTML=sel.map((n,i)=>`<span class="chip"><i style="background:${col(n,i)}"></i>${esc(n)}<button type="button" data-n="${esc(n)}" aria-label="Quitar NRC ${esc(n)}">×</button></span>`).join('')}
 const ps=document.getElementById('ps'),sm=document.getElementById('sm'),pf=document.getElementById('pf');
@@ -243,7 +243,8 @@ const MCOL={'estrategia':'--m-estrategia','macro y finanzas':'--m-macro','market
 const menN=n=>(byNrc[n]||[]).map(menDe).find(Boolean);
 function col(n){const m=menN(n);if(m)return `var(${MCOL[m.toLowerCase()]||'--m-otra'})`;const k=sel.filter(x=>!menN(x)).indexOf(n);return `var(${COLORS[Math.max(k,0)%COLORS.length]})`}
 const reqTxt=r=>sm.value==='MN'&&r.req?(r.req.length?'Requisitos: '+r.req.join(', '):'Sin requisitos'):'';
-const reqH=r=>reqTxt(r)?` <span class="rq">(${esc(reqTxt(r))})</span>`:'';
+const reqH=r=>reqTxt(r)?`<span class="rq">${esc(reqTxt(r))}</span>`:'';
+const codH=r=>r.sigla?` <span class="cod">${esc(r.sigla)}</span>`:'';
 const nomTxt=r=>{const p=r.nom[sm.value]?sm.value:Object.keys(r.nom)[0],m=(r.men||{})[p];return String(nom(r)).trim().toUpperCase()+(m?' – Mención '+m:'')};
 const dshort=(r,k='cl')=>sessions(r).filter(s=>s.k===k).map(s=>cap(s.d).slice(0,3)+' '+(fmtH(s.h).split('–')[0])).join(' · ');
 function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hidden=!p;if(!p)return;
@@ -256,7 +257,7 @@ function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hid
   rs.sort((a,b)=>(!!menDe(a)-!!menDe(b))||menDe(a).localeCompare(menDe(b),'es')||nom(a).localeCompare(nom(b),'es')||(+a.sec||0)-(+b.sec||0));
   document.getElementById('pickt').textContent=`${pnom(p)}${sv?' · '+semLab(sv==='__sin'?'':sv):''}`;
   document.getElementById('plist').innerHTML=rs.length?`<table class="nt stack"><thead><tr><th></th><th>NRC</th><th>Curso</th><th>Profesor</th><th>Clases y ayudantía</th></tr></thead><tbody>${rs.map(r=>{const on=sel.includes(r.nrc);
-    return `<tr class="${on?'on':''}"><td><button type="button" class="sec" data-n="${esc(r.nrc)}" aria-pressed="${on}" aria-label="${on?'Quitar':'Agregar'} NRC ${esc(r.nrc)}">${on?'✓':'+'}</button></td><td class="nn">${esc(r.nrc)}</td><td><b class="cnom">${esc(nomTxt(r))}</b>${reqH(r)}<small>${esc(r.sigla)}</small></td><td>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</td><td class="hh">${esc(dshort(r)||'Por confirmar')}${dshort(r,'ay')?`<small class="ayl">Ayudantía: ${esc(dshort(r,'ay'))}</small>`:''}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay NRC que coincidan.</div>'}
+    return `<tr class="${on?'on':''}"><td><button type="button" class="sec" data-n="${esc(r.nrc)}" aria-pressed="${on}" aria-label="${on?'Quitar':'Agregar'} NRC ${esc(r.nrc)}">${on?'✓':'+'}</button></td><td class="nn">${esc(r.nrc)}</td><td><b class="cnom">${esc(nomTxt(r))}</b>${codH(r)}${reqH(r)}</td><td>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</td><td class="hh">${esc(dshort(r)||'Por confirmar')}${dshort(r,'ay')?`<small class="ayl">Ayudantía: ${esc(dshort(r,'ay'))}</small>`:''}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay NRC que coincidan.</div>'}
 sm.addEventListener('change',()=>{pf.value='';drawPick();try{localStorage.setItem('nrcMalla',sm.value)}catch(e){}});
 pf.addEventListener('input',drawPick);
 ps.addEventListener('change',drawPick);
