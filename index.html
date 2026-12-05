@@ -57,7 +57,8 @@ button:focus-visible,.chip button:focus-visible{outline:3px solid #fff;outline-o
 .hrs span{position:absolute;right:6px;font-size:11px;color:var(--mut);transform:translateY(-50%);white-space:nowrap}
 .hl{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
 .blk{position:absolute;left:3px;right:3px;border-radius:6px;padding:2px 4px;font-size:10.5px;line-height:1.1;color:#fff;overflow:hidden}
-.blk b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:11px}
+.blk{cursor:default}.blk:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.blk b{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;font-size:11px}
 .blk.ay{background:#D6D1CA;color:#131E29;border-left:6px solid var(--k);padding-left:5px}
 .blk.pr{background:transparent!important;border:2px dashed currentColor;color:var(--ink)}
 .blk.clash{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--clash)}
@@ -129,6 +130,10 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
 .emb{width:100%;height:calc(100vh - 150px);min-height:600px;border:1px solid var(--line);border-radius:14px;background:#fff}
 @media print{.tabs,.req{display:none!important}}
 .tabs{flex-wrap:wrap}
+#tip{position:fixed;z-index:50;max-width:320px;background:#131E29;color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.35;box-shadow:0 6px 24px rgba(0,0,0,.25);pointer-events:none}
+#tip[hidden]{display:none}#tip>b{display:block;font-size:14px;margin-bottom:6px}
+#tip dl{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin:0;font-size:13px}#tip dt{color:#D6D1CA}#tip dd{margin:0}
+@media print{#tip{display:none!important}}
 .foot{color:var(--mut);font-size:13px;max-width:1240px;margin:28px auto 0}
 @media(max-width:600px){.blk{font-size:12px;padding:3px 4px}.gh div{font-size:12px;padding:8px 2px}}
 </style>
@@ -223,7 +228,7 @@ function drawGrid(list){const g=document.getElementById('grid');
   let hrs='',lines='';for(let m=START;m<=END;m+=60){const y=(m-START)*PX;hrs+=`<span style="top:${y}px">${String(Math.floor(m/60)).padStart(2,'0')}:30</span>`;lines+=`<div class="hl" style="top:${y}px"></div>`}
   let html=`<div class="gh" style="grid-template-columns:${cols}"><div></div>${DSHORT.slice(0,nd).map(d=>`<div>${d}</div>`).join('')}</div><div class="gb" style="grid-template-columns:${cols};height:${H}px"><div class="hrs">${hrs}</div>`;
   for(let d=0;d<nd;d++){const day=list.filter(x=>x.d===d);lanes(day);html+=`<div class="col">${lines}`+day.map(x=>{const top=(Math.max(x.t[0],START)-START)*PX,h=Math.max(22,(x.t[1]-x.t[0])*PX);const c=x.c;
-    return `<div class="blk ${x.k}${x.clash?' clash':''}" style="top:${top}px;height:${h}px;left:calc(${x.lane/x.nl*100}% + 3px);width:calc(${100/x.nl}% - 6px);right:auto;${x.k==='pr'?'color:'+c:x.k==='ay'?'--k:'+c:'background:'+c}" title="${esc(nomTxt(x.r))}${reqTxt(x.r)?' ('+esc(reqTxt(x.r))+')':''} · ${esc(x.r.malla.map(m=>pnom(mparts(m)[0])).join(' / '))} · ${esc(x.lab)} ${esc(fmtH(x.h))}"><b>${esc(nomTxt(x.r))}</b><span>${esc(prof(x.r.prof1))}<br>NRC ${esc(x.n)}</span></div>`}).join('')+'</div>'}
+    return `<div class="blk ${x.k}${x.clash?' clash':''}" style="top:${top}px;height:${h}px;left:calc(${x.lane/x.nl*100}% + 3px);width:calc(${100/x.nl}% - 6px);right:auto;${x.k==='pr'?'color:'+c:x.k==='ay'?'--k:'+c:'background:'+c}" tabindex="0" data-tip="${esc(tipH(x))}"><b>${esc(nomTxt(x.r))}</b></div>`}).join('')+'</div>'}
   g.innerHTML=html+'</div>'}
 const exTxt=r=>{const d=exDate(r.ex[0]);if(!d)return r.ex[0]==='0'?'Sin examen':'Examen: por confirmar';const h=time(r.pr[1])?' · '+fmtH(r.pr[1]):'';return `Examen: <strong>${esc(d)}${esc(h)}</strong>`};
 function drawCards(list){const c=document.getElementById('cards');
@@ -245,6 +250,11 @@ function col(n){const m=menN(n);if(m)return `var(${MCOL[m.toLowerCase()]||'--m-o
 const reqTxt=r=>sm.value==='MN'&&r.req?(r.req.length?'Requisitos: '+r.req.join(', '):'Sin requisitos'):'';
 const reqH=r=>reqTxt(r)?`<span class="rq">${esc(reqTxt(r))}</span>`:'';
 const codH=r=>r.sigla?` <span class="cod">${esc(r.sigla)}</span>`:'';
+const tipH=x=>{const r=x.r,rq=reqTxt(r);return `<b>${esc(nomTxt(r))}</b>`+
+  `<dl><dt>Código</dt><dd>${esc(r.sigla||'—')}</dd><dt>NRC</dt><dd>${esc(x.n)}</dd>`+
+  `<dt>Profesor</dt><dd>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</dd>`+
+  (rq?`<dt>Requisitos</dt><dd>${esc(rq.replace(/^Requisitos: /,''))}</dd>`:'')+
+  `<dt>${esc(x.lab)}</dt><dd>${esc(cap(DAYS[x.d]))} ${esc(fmtH(x.h))}</dd></dl>`};
 const nomTxt=r=>{const p=r.nom[sm.value]?sm.value:Object.keys(r.nom)[0],m=(r.men||{})[p];return String(nom(r)).trim().toUpperCase()+(m?' – Mención '+m:'')};
 const dshort=(r,k='cl')=>sessions(r).filter(s=>s.k===k).map(s=>cap(s.d).slice(0,3)+' '+(fmtH(s.h).split('–')[0])).join(' · ');
 function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hidden=!p;if(!p)return;
@@ -283,6 +293,18 @@ function tab(id){for(const[t,p,h]of TABS){const on=t===id,el=document.getElement
   document.getElementById('hctl').hidden=id!=='t-h'}
 for(const[t]of TABS)document.getElementById(t).addEventListener('click',()=>tab(t));
 {const m=TABS.find(x=>x[2]&&x[2]===location.hash);if(m)tab(m[0])}
+const tip=document.createElement('div');tip.id='tip';tip.hidden=true;tip.setAttribute('role','tooltip');document.body.appendChild(tip);
+function showTip(b){tip.innerHTML=b.dataset.tip;tip.hidden=false;const r=b.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+  let x=r.right+8,y=r.top;if(x+w>innerWidth-8)x=r.left-w-8;if(x<8)x=Math.min(Math.max(8,r.left),innerWidth-w-8);if(x===Math.min(Math.max(8,r.left),innerWidth-w-8)&&r.left-w-8<8)y=r.bottom+6;
+  if(y+h>innerHeight-8)y=Math.max(8,innerHeight-h-8);tip.style.left=x+'px';tip.style.top=y+'px'}
+const grid=document.getElementById('grid');
+grid.addEventListener('mouseover',e=>{const b=e.target.closest('.blk');if(b)showTip(b)});
+grid.addEventListener('mouseout',e=>{const b=e.target.closest('.blk');if(b&&!b.contains(e.relatedTarget))tip.hidden=true});
+grid.addEventListener('focusin',e=>{const b=e.target.closest('.blk');if(b)showTip(b)});
+grid.addEventListener('focusout',()=>{tip.hidden=true});
+grid.addEventListener('click',e=>{const b=e.target.closest('.blk');if(b)showTip(b)});
+document.addEventListener('scroll',()=>{tip.hidden=true},{passive:true});
+document.addEventListener('click',e=>{if(!e.target.closest('.blk'))tip.hidden=true});
 function render(){document.getElementById('acts').hidden=!sel.length;document.getElementById('pmalla').textContent=PNOM[sm.value]||'';const l=items();drawGrid(l);drawTopes(l);drawCards(l);drawChips();drawPick();save()}
 let msgLocked=false;const setMsg=t=>{document.getElementById('msg').textContent=t};
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;sel=sel.filter(n=>n!==b.dataset.n);setMsg('');render()});
