@@ -144,7 +144,6 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
   <h1>Programación 2027 1er semestre</h1>
   <nav class="tabs" role="tablist" aria-label="Secciones">
     <button type="button" role="tab" id="t-h" aria-controls="tab-horario" aria-selected="true">Horario</button>
-    <button type="button" role="tab" id="t-r" aria-controls="tab-req" aria-selected="false">Requisitos</button>
     <button type="button" role="tab" id="t-t" aria-controls="tab-tra" aria-selected="false">Mallas de transición</button>
   </nav>
   <div id="hctl">
@@ -156,11 +155,6 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
   <div class="chips" id="chips"></div>
   </div>
 </div></header>
-
-<section class="band req" id="tab-req" role="tabpanel" aria-labelledby="t-r" hidden>
-  <div class="reqh"><h2>Requisitos · Ingeniería Comercial, Malla 2027</h2></div>
-  <iframe class="emb" id="reqf" title="Malla 2027 con prerrequisitos" data-src="https://mallaicom2027.netlify.app/" loading="lazy"></iframe>
-</section>
 
 <section class="band req" id="tab-tra" role="tabpanel" aria-labelledby="t-t" hidden>
   <div class="reqh"><h2>Mallas de transición</h2></div>
@@ -287,7 +281,7 @@ const fmtM=x=>String(Math.floor(x/60)).padStart(2,'0')+':'+String(x%60).padStart
 function drawTopes(list){const box=document.getElementById('topes'),cs=clashes(list);box.hidden=!cs.length;if(!cs.length){box.innerHTML='';return}
   const nm=x=>`${esc(nomTxt(x.r))} (NRC ${esc(x.n)}${x.lab?', '+esc(x.lab.toLowerCase()):''})`;
   box.innerHTML=`<strong>⚠ ${cs.length===1?'Hay 1 tope de horario':'Hay '+cs.length+' topes de horario'}</strong><ul>${cs.map(c=>`<li><b>${c.tipo==='Examen'?'Tope de examen':'Tope de clases'} · ${esc(c.cuando)}:</b> ${nm(c.a)} y ${nm(c.b)}</li>`).join('')}</ul>`}
-const TABS=[['t-h','tab-horario',''],['t-r','tab-req','#requisitos'],['t-t','tab-tra','#transicion']];
+const TABS=[['t-h','tab-horario',''],['t-t','tab-tra','#transicion']];
 function tab(id){for(const[t,p,h]of TABS){const on=t===id,el=document.getElementById(p);el.hidden=!on;document.getElementById(t).setAttribute('aria-selected',on);
     const f=el.querySelector('iframe');if(on&&f&&!f.src)f.src=f.dataset.src;if(on)history.replaceState(null,'',h||location.pathname+location.search)}
   document.getElementById('hctl').hidden=id!=='t-h'}
