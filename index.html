@@ -230,12 +230,13 @@ function drawGrid(list){const g=document.getElementById('grid');
   for(let d=0;d<nd;d++){const day=list.filter(x=>x.d===d);lanes(day);html+=`<div class="col">${lines}`+day.map(x=>{const top=(Math.max(x.t[0],START)-START)*PX,h=Math.max(22,(x.t[1]-x.t[0])*PX);const c=x.c;
     return `<div class="blk ${x.k}${x.clash?' clash':''}" style="top:${top}px;height:${h}px;left:calc(${x.lane/x.nl*100}% + 3px);width:calc(${100/x.nl}% - 6px);right:auto;${x.k==='pr'?'color:'+c:x.k==='ay'?'--k:'+c:'background:'+c}" tabindex="0" data-tip="${esc(tipH(x))}"><b>${esc(nomTxt(x.r))}</b></div>`}).join('')+'</div>'}
   g.innerHTML=html+'</div>'}
+const prTxt=r=>{const d=r.pr[0];if(!d||d==='NO TIENE')return 'Prueba: no tiene';return `Prueba: <strong>${esc(cap(d))}${time(r.pr[1])?' · '+esc(fmtH(r.pr[1])):''}</strong>`};
 const exTxt=r=>{const d=exDate(r.ex[0]);if(!d)return r.ex[0]==='0'?'Sin examen':'Examen: por confirmar';const h=time(r.pr[1])?' · '+fmtH(r.pr[1]):'';return `Examen: <strong>${esc(d)}${esc(h)}</strong>`};
 function drawCards(list){const c=document.getElementById('cards');
   if(!sel.length){c.innerHTML='';return}
   const rs=sel.flatMap((n,i)=>(byNrc[n]||[]).map(r=>({n,i,r})));
   const tot=rs.reduce((t,x)=>t+(x.r.cr||0),0),falta=rs.filter(x=>x.r.cr==null).length;
-  c.innerHTML=`<h2>Cursos escogidos</h2><ul>${rs.map(({n,i,r})=>`<li style="--k:${col(n,i)}"><div class="cn"><span><b class="cnom">${esc(nomTxt(r))}</b>${codH(r)}${reqH(r)}</span><span class="nr"><b>NRC ${esc(n)}</b><em>${r.cr==null?'CR por confirmar':esc(r.cr)+' CR'}</em></span></div><div class="ex">${exTxt(r)}</div></li>`).join('')}</ul>
+  c.innerHTML=`<h2>Cursos escogidos</h2><ul>${rs.map(({n,i,r})=>`<li style="--k:${col(n,i)}"><div class="cn"><span><b class="cnom">${esc(nomTxt(r))}</b>${codH(r)}${reqH(r)}</span><span class="nr"><b>NRC ${esc(n)}</b><em>${r.cr==null?'CR por confirmar':esc(r.cr)+' CR'}</em></span></div><div class="ex">${prTxt(r)}</div><div class="ex">${exTxt(r)}</div></li>`).join('')}</ul>
   <p class="tot">Total: <b>${tot} créditos</b>${falta?` <small>(${falta===1?'1 curso sin':falta+' cursos sin'} créditos informados)</small>`:''}</p>`}
 function drawChips(){document.getElementById('chips').innerHTML=sel.map((n,i)=>`<span class="chip"><i style="background:${col(n,i)}"></i>${esc(n)}<button type="button" data-n="${esc(n)}" aria-label="Quitar NRC ${esc(n)}">×</button></span>`).join('')}
 const ps=document.getElementById('ps'),sm=document.getElementById('sm'),pf=document.getElementById('pf');
