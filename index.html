@@ -86,7 +86,13 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
 .plist{max-height:460px;overflow-y:auto}
 .nt{width:100%;border-collapse:collapse;font-size:15px}.nt th{position:sticky;top:0;background:var(--bg);text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line)}
 .nt td{padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:middle}.nt td small{display:block;color:var(--mut);font-size:13px}
-.rq{display:block;color:var(--mut);font-size:.88em;font-style:italic;font-weight:400;margin-top:1px}.cod{color:var(--mut);font-size:.85em;font-weight:500;white-space:nowrap;margin-left:4px}.cnom{font-weight:700}.nt .ayl{color:var(--mut);font-size:13px;white-space:nowrap}.nt .nn{font-weight:700;font-variant-numeric:tabular-nums}.nt .hh{white-space:nowrap;color:var(--mut)}.nt tr.on{background:var(--soft)}
+.rq{display:block;color:var(--mut);font-size:.88em;font-style:italic;font-weight:400;margin-top:1px}.cod{color:var(--mut);font-size:.85em;font-weight:500;white-space:nowrap;margin-left:4px}.cnom{font-weight:700}.gh2 td{padding:0;background:var(--soft)}.grp.open .gh2 td{border-bottom:1px solid var(--line)}
+.gt{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;cursor:pointer;min-height:48px}
+.gt:hover{background:light-dark(#ebe7e2,#203040)}.gt:focus-visible{outline:3px solid #CE0019;outline-offset:-3px}
+.gt .car{display:inline-block;transition:transform .15s;color:var(--mut);font-size:14px;width:12px}.grp.open .car{transform:rotate(90deg)}
+.gt .gtx{flex:1}.gt .gct{color:var(--mut);font-size:13px;white-space:nowrap}.gt .gct em{font-style:normal;font-weight:700;color:var(--ink)}
+.grp tr:not(.gh2) td:first-child{padding-left:30px}
+.nt .ayl{color:var(--mut);font-size:13px;white-space:nowrap}.nt .nn{font-weight:700;font-variant-numeric:tabular-nums}.nt .hh{white-space:nowrap;color:var(--mut)}.nt tr.on{background:var(--soft)}
 .nt .sec{width:44px;height:44px;align-items:center;justify-content:center;padding:0;font-size:20px;font-weight:700}
 @media(max-width:600px){.nt .hh{white-space:normal}.stack td:first-child{padding-inline-start:0}.stack td:first-child::before{display:none}}
 .course{padding:14px 18px;border-bottom:1px solid var(--line)}
@@ -260,12 +266,16 @@ function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hid
   if(f)rs=rs.filter(r=>norm(nomTxt(r)+' '+r.sigla+' '+r.nrc+' '+r.prof1+' '+r.prof2).includes(f));
   rs.sort((a,b)=>(!!menDe(a)-!!menDe(b))||menDe(a).localeCompare(menDe(b),'es')||nom(a).localeCompare(nom(b),'es')||(+a.sec||0)-(+b.sec||0));
   document.getElementById('pickt').textContent=`${pnom(p)}${sv?' · '+semLab(sv==='__sin'?'':sv):''}`;
-  document.getElementById('plist').innerHTML=rs.length?`<table class="nt stack"><thead><tr><th></th><th>NRC</th><th>Curso</th><th>Profesor</th><th>Clases y ayudantía</th></tr></thead><tbody>${rs.map(r=>{const on=sel.includes(r.nrc);
-    return `<tr class="${on?'on':''}"><td><button type="button" class="sec" data-n="${esc(r.nrc)}" aria-pressed="${on}" aria-label="${on?'Quitar':'Agregar'} NRC ${esc(r.nrc)}">${on?'✓':'+'}</button></td><td class="nn">${esc(r.nrc)}</td><td><b class="cnom">${esc(nomTxt(r))}</b>${codH(r)}${reqH(r)}</td><td>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</td><td class="hh">${esc(dshort(r)||'Por confirmar')}${dshort(r,'ay')?`<small class="ayl">Ayudantía: ${esc(dshort(r,'ay'))}</small>`:''}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No hay NRC que coincidan.</div>'}
+  const groups=new Map();for(const r of rs){const k=nomTxt(r)+'|'+(r.sigla||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
+  document.getElementById('plist').innerHTML=rs.length?`<table class="nt stack"><thead><tr><th></th><th>NRC</th><th>Profesor</th><th>Clases y ayudantía</th></tr></thead>${[...groups].map(([k,L])=>{const open=openG.has(k)||!!f,ns=L.filter(r=>sel.includes(r.nrc)).length,r0=L[0];
+    return `<tbody class="grp${open?' open':''}"><tr class="gh2"><td colspan="4"><button type="button" class="gt" data-g="${esc(k)}" aria-expanded="${open}"><span class="car" aria-hidden="true">▸</span><span class="gtx"><b class="cnom">${esc(nomTxt(r0))}</b>${codH(r0)}${reqH(r0)}</span><span class="gct">${L.length} NRC${ns?` · <em>${ns} marcado${ns>1?'s':''}</em>`:''}</span></button></td></tr>`+
+    (open?L.map(r=>{const on=sel.includes(r.nrc);
+    return `<tr class="${on?'on':''}"><td><button type="button" class="sec" data-n="${esc(r.nrc)}" aria-pressed="${on}" aria-label="${on?'Quitar':'Agregar'} NRC ${esc(r.nrc)}">${on?'✓':'+'}</button></td><td class="nn">${esc(r.nrc)}</td><td>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</td><td class="hh">${esc(dshort(r)||'Por confirmar')}${dshort(r,'ay')?`<small class="ayl">Ayudantía: ${esc(dshort(r,'ay'))}</small>`:''}</td></tr>`}).join(''):'')+'</tbody>'}).join('')}</table>`:'<div class="empty">No hay NRC que coincidan.</div>'}
 sm.addEventListener('change',()=>{pf.value='';drawPick();try{localStorage.setItem('nrcMalla',sm.value)}catch(e){}});
 pf.addEventListener('input',drawPick);
 ps.addEventListener('change',drawPick);
-document.getElementById('plist').addEventListener('click',e=>{const b=e.target.closest('button.sec');if(!b)return;const n=b.dataset.n;
+const openG=new Set();
+document.getElementById('plist').addEventListener('click',e=>{const g=e.target.closest('button.gt');if(g){const k=g.dataset.g;openG.has(k)?openG.delete(k):openG.add(k);drawPick();return}const b=e.target.closest('button.sec');if(!b)return;const n=b.dataset.n;
   sel=sel.includes(n)?sel.filter(x=>x!==n):[...sel,n];setMsg('');render()});
 try{const m=localStorage.getItem('nrcMalla');if(m&&progs.includes(m))sm.value=m}catch(e){}
 function clashes(list){const out=[],seen=new Set();
