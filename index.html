@@ -87,6 +87,7 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
 .ideal li{border:1px solid #243746;background:#243746;color:#fff;border-radius:999px;padding:6px 12px;font-size:15px;font-weight:600}
 .ideal li em{font-style:normal;font-weight:500;color:#d6dde3;margin-left:6px;font-size:13px}
 .ideal li.sl{font-style:italic;font-weight:500}.ideal li.no{opacity:.6;font-weight:500}.ideal li.no em::after{content:" · no se dicta este semestre"}
+.selnrc{margin:14px 18px 8px;font-size:17px;font-weight:700}.selnrc span{display:block;font-size:14px;font-weight:500;color:var(--mut);margin-top:2px}
 .ideal .idm{margin-top:10px;font-size:14px;color:var(--mut);font-weight:600}.ideal .idm+ul{margin-top:6px}
 .pf{display:flex;flex-wrap:wrap;gap:8px;flex:0 1 520px}.pf select{flex:1 1 180px;min-height:44px;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .pickh input{flex:1 1 220px;font-size:16px;min-height:44px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -186,6 +187,7 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
   <div class="pick" id="pick" hidden>
     <div class="pickh"><h2 id="pickt"></h2><div class="pf"><select id="ps" aria-label="Filtrar por semestre"><option value="">Todos los semestres</option></select><input id="pf" type="search" placeholder="Buscar curso, NRC o profesor" aria-label="Buscar curso, NRC o profesor"></div></div>
     <div class="ideal" id="ideal" hidden></div>
+    <div class="selnrc" id="selnrc" hidden>Selecciona los NRC <span>Abre cada curso y marca con + el NRC que vas a tomar</span></div>
     <div class="plist" id="plist"></div>
   </div>
   <div class="main">
@@ -296,7 +298,7 @@ function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hid
   for(const[m,G]of porM){const open=openM.has(m)||!!f,ns=G.reduce((t,[,L])=>t+L.filter(r=>sel.includes(r.nrc)).length,0),c=`var(${MCOL[m.toLowerCase()]||'--m-otra'})`;
     html+=`<tbody class="mgrp${open?' open':''}"><tr class="mh"><td colspan="4"><button type="button" class="mt" data-m="${esc(m)}" aria-expanded="${open}" style="--mc:${c}"><span class="car" aria-hidden="true"></span><span class="mtx">Mención ${esc(m)}</span><span class="gct">${G.length} curso${G.length>1?'s':''}${ns?` · <em>${ns} marcado${ns>1?'s':''}</em>`:''}</span></button></td></tr></tbody>`+(open?G.map(g=>gHTML(g,true)).join(''):'')}
   document.getElementById('plist').innerHTML=rs.length?`<table class="nt stack">${html}</table>`:'<div class="empty">No hay NRC que coincidan.</div>'}
-function drawIdeal(p,sv){const box=document.getElementById('ideal'),n=nums(sv||''),I=p==='MN'&&n.length===1&&!/Minor/.test(sv)?IDEAL[n[0]]:null;box.hidden=!I;if(!I)return;
+function drawIdeal(p,sv){const box=document.getElementById('ideal'),n=nums(sv||''),I=p==='MN'&&n.length===1&&!/Minor/.test(sv)?IDEAL[n[0]]:null;box.hidden=!I;document.getElementById('selnrc').hidden=!I;if(!I)return;
   const ORD={1:'1er',2:'2do',3:'3er',4:'4to',5:'5to',6:'6to',7:'7mo',8:'8vo',9:'9no',10:'10mo'};
   const li=c=>`<li class="${c.s?'sl':c.o?'':'no'}">${esc(c.n)}<em>${c.c?c.c+' cr':''}</em></li>`;
   const com=I.L.filter(c=>!c.m),men=new Map();for(const c of I.L.filter(c=>c.m))for(const m of c.m){if(!men.has(m))men.set(m,[]);men.get(m).push(c)}
