@@ -306,6 +306,7 @@ const openG=new Set(),openM=new Set();
 document.getElementById('plist').addEventListener('click',e=>{const mt=e.target.closest('button.mt');if(mt){const m=mt.dataset.m;openM.has(m)?openM.delete(m):openM.add(m);drawPick();return}const g=e.target.closest('button.gt');if(g){const k=g.dataset.g;openG.has(k)?openG.delete(k):openG.add(k);drawPick();return}const b=e.target.closest('button.sec');if(!b)return;const n=b.dataset.n;
   sel=sel.includes(n)?sel.filter(x=>x!==n):[...sel,n];setMsg('');render()});
 try{const m=localStorage.getItem('nrcMalla');if(m&&progs.includes(m))sm.value=m}catch(e){}
+{const q=(new URLSearchParams(location.search).get('malla')||'').toUpperCase();if(progs.includes(q)){sm.value=q;try{localStorage.setItem('nrcMalla',q)}catch(e){}}}  // ?malla=MN|MA|EAI|EAC
 function clashes(list){const out=[],seen=new Set();
   for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];
     if(a.n===b.n||a.d!==b.d||!(a.t[0]<b.t[1]&&b.t[0]<a.t[1]))continue;
