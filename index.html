@@ -296,7 +296,7 @@ function drawIdeal(p,sv){const box=document.getElementById('ideal'),n=nums(sv||'
   const li=c=>c.q?`<li class="${c.p?'pc':''}"><button type="button" class="idb" data-q="${esc(c.q)}" title="Ver los NRC de este curso">${esc(c.n)}<em>${c.c?c.c+' cr':''}</em></button></li>`:`<li class="${c.s?'sl':c.p?'pc':c.o?'':c.nv?'no nv':'no'}">${esc(c.n)}<em>${c.c?c.c+' cr':''}</em></li>`;
   const com=I.L.filter(c=>!c.m),men=new Map();for(const c of I.L.filter(c=>c.m))for(const m of c.m){if(!men.has(m))men.set(m,[]);men.get(m).push(c)}
   const cr=com.reduce((t,c)=>t+(c.c||0),0);
-  box.innerHTML=`<div class="idh"><b>Malla ${I.coh} · ${ORD[n[0]]||n[0]} semestre</b><span>Cursos recomendados según la malla de transición · toca un curso para ver sus NRC${cr&&!men.size?` · ${cr} créditos`:''}</span></div><ul>${com.map(li).join('')}</ul>`+
+  box.innerHTML=`<div class="idh"><b>Malla ${I.coh} · ${ORD[n[0]]||n[0]} semestre</b><span>Cursos recomendados según la malla de transición · toca un curso para ver sus NRC</span></div><ul>${com.map(li).join('')}</ul>`+
     [...men].map(([m,L])=>`<div class="idm">Mención ${esc(m)}</div><ul>${L.map(li).join('')}</ul>`).join('')}
 sm.addEventListener('change',()=>{pf.value='';drawPick();try{localStorage.setItem('nrcMalla',sm.value)}catch(e){}});
 pf.addEventListener('input',drawPick);
