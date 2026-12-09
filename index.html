@@ -81,6 +81,7 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
 .pick{max-width:1240px;margin:0 auto 28px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .pickh{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 18px;background:var(--soft);border-bottom:1px solid var(--line)}
 .pickh h2{margin:0;font-size:19px}
+.xl{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;font-size:15px;font-weight:600;border:1px solid #1d6f42;background:#1d6f42;color:#fff;border-radius:6px;cursor:pointer}.xl:hover{background:#155a35}.xl:focus-visible{outline:3px solid #CE0019;outline-offset:2px}.xl svg{flex:none}
 .ideal{margin:14px 18px 6px;border:1px solid var(--line);border-left:5px solid var(--band);border-radius:12px;padding:12px 16px;background:var(--bg)}
 .ideal .idh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:8px}.ideal .idh b{font-size:17px}.ideal .idh span{color:var(--mut);font-size:14px}
 .ideal ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -182,7 +183,7 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
 <section class="band" id="tab-horario">
   <div class="msg" id="msg" role="status"></div>
   <div class="pick" id="pick" hidden>
-    <div class="pickh"><h2 id="pickt"></h2><div class="pf"><select id="ps" aria-label="Filtrar por semestre"><option value="">Todos los semestres</option></select><input id="pf" type="search" placeholder="Buscar curso, NRC o profesor" aria-label="Buscar curso, NRC o profesor"></div></div>
+    <div class="pickh"><h2 id="pickt"></h2><div class="pf"><select id="ps" aria-label="Filtrar por semestre"><option value="">Todos los semestres</option></select><input id="pf" type="search" placeholder="Buscar curso, NRC o profesor" aria-label="Buscar curso, NRC o profesor"><button type="button" class="xl" id="xl" title="Descarga en Excel los NRC que ves en el listado"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Descargar Excel</button></div></div>
     <div class="ideal" id="ideal" hidden></div>
     <div class="selnrc" id="selnrc" hidden>Selecciona los NRC <span>Abre cada curso y marca con + el NRC que vas a tomar</span></div>
     <div class="plist" id="plist"></div>
@@ -197,7 +198,7 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
     </div>
     <div id="cards"></div>
   </div>
-  <p class="foot">Horario sujeto a cambios. Actualizado: 09-12-2026 14:02.</p>
+  <p class="foot">Horario sujeto a cambios. Actualizado: 09-12-2026 14:31.</p>
 </section>
 
 <script>
@@ -274,6 +275,7 @@ const tipH=x=>{const r=x.r,rq=reqTxt(r);return `<b>${esc(nomTxt(r))}</b>`+
   `<dt>${esc(x.lab)}</dt><dd>${esc(cap(DAYS[x.d]))} ${esc(fmtH(x.h))}</dd></dl>`};
 const nomTxt=r=>{const p=r.nom[sm.value]?sm.value:Object.keys(r.nom)[0],m=(r.men||{})[p];return String(nom(r)).trim().toUpperCase()+(m?' – Mención '+m:'')};
 const dshort=(r,k='cl')=>sessions(r).filter(s=>s.k===k).map(s=>cap(s.d).slice(0,3)+' '+(fmtH(s.h).split('–')[0])).join(' · ');
+let lastRs=[];
 function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hidden=!p;if(!p)return;
   const norm=x=>x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,''),f=norm(pf.value.trim());
   const sems=[...new Set(DATA.flatMap(r=>r.malla.filter(m=>mparts(m)[0]===p).flatMap(m=>{const b=mparts(m)[1],n=nums(b),o=n.map(x=>'semestre '+x);if(/Minor/.test(b)&&n.length)o.push('Minor');return o.length?o:[b]})))].sort((a,b)=>semKey(a)-semKey(b)||a.localeCompare(b));
@@ -281,6 +283,7 @@ function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hid
   const sv=ps.value,semOk=b=>sv===''||(sv==='__sin'?b==='':b===sv)||(nums(sv).length===1&&nums(b).includes(nums(sv)[0]))||(sv==='Minor'&&b.includes(sv));
   let rs=DATA.filter(r=>r.malla.some(m=>{const[a,b]=mparts(m);return a===p&&semOk(b)}));
   if(f)rs=rs.filter(r=>norm(nomTxt(r)+' '+r.sigla+' '+r.nrc+' '+r.prof1+' '+r.prof2).includes(f));
+  lastRs=rs;
   rs.sort((a,b)=>(!!menDe(a)-!!menDe(b))||menDe(a).localeCompare(menDe(b),'es')||nom(a).localeCompare(nom(b),'es')||(+a.sec||0)-(+b.sec||0));
   drawIdeal(p,sv);
   document.getElementById('pickt').textContent=`${pnom(p)}${sv?' · '+semLab(sv==='__sin'?'':sv):''}`;
@@ -337,6 +340,49 @@ grid.addEventListener('focusout',()=>{tip.hidden=true});
 grid.addEventListener('click',e=>{const b=e.target.closest('.blk');if(b)showTip(b)});
 document.addEventListener('scroll',()=>{tip.hidden=true},{passive:true});
 document.addEventListener('click',e=>{if(!e.target.closest('.blk'))tip.hidden=true});
+
+/* Exportar a Excel (.xlsx) los NRC listados */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+  const u16=v=>[v&255,(v>>8)&255],u32=v=>[v&255,(v>>8)&255,(v>>16)&255,(v>>>24)&255];
+  for(const[name,txt]of files){const n=enc.encode(name),d=enc.encode(txt),c=crc32(d);
+    const h=[0x50,0x4b,3,4,...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0)];
+    parts.push(new Uint8Array(h),n,d);
+    cd.push(new Uint8Array([0x50,0x4b,1,2,...u16(20),...u16(20),...u16(0x800),...u16(0),...u16(0),...u16(0x21),...u32(c),...u32(d.length),...u32(d.length),...u16(n.length),...u16(0),...u16(0),...u16(0),...u16(0),...u32(0),...u32(off)]),n);
+    off+=h.length+n.length+d.length}
+  const cdl=cd.reduce((t,x)=>t+x.length,0);
+  return new Blob([...parts,...cd,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...u16(files.length),...u16(files.length),...u32(cdl),...u32(off),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xlsx(title,head,rows,widths){const x=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
+  const colL=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+  const cell=(v,r,c,st)=>{const ref=colL(c)+r;return typeof v==='number'?`<c r="${ref}" s="${st}"><v>${v}</v></c>`:`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`};
+  const last=colL(head.length-1)+(rows.length+2);
+  const sheet=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="2" topLeftCell="A3" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>`+
+    `<row r="1">${cell(title,1,0,3)}</row><row r="2">${head.map((h,i)=>cell(h,2,i,1)).join('')}</row>`+
+    rows.map((R,j)=>`<row r="${j+3}">${R.map((v,i)=>cell(v,j+3,i,2)).join('')}</row>`).join('')+
+    `</sheetData><autoFilter ref="A2:${last}"/><pageSetup orientation="landscape"/></worksheet>`;
+  return zip([
+   ['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'],
+   ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+   ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="NRC" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">NRC!$A$2:$'+last.replace(/(\d+)$/,'$$$1')+'</definedName></definedNames></workbook>'],
+   ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+   ['xl/worksheets/sheet1.xml',sheet],
+   ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="14"/><color rgb="FF243746"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF243746"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFD6D1CA"/></left><right style="thin"><color rgb="FFD6D1CA"/></right><top style="thin"><color rgb="FFD6D1CA"/></top><bottom style="thin"><color rgb="FFD6D1CA"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1"><alignment vertical="top" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>']])}
+document.getElementById('xl').addEventListener('click',()=>{const p=sm.value;if(!p||!lastRs.length)return;
+  const sv=ps.value,mn=p==='MN';
+  const sem=r=>r.malla.filter(m=>mparts(m)[0]===p).map(m=>semLab(mparts(m)[1])).join(' / ');
+  const ses=s=>has(s)?cap(s[0])+' '+fmtH(s[1]):'';
+  const pr=r=>{const d=r.pr[0];return !d||d==='NO TIENE'?'No tiene':cap(d)+(time(r.pr[1])?' '+fmtH(r.pr[1]):'')};
+  const ex=r=>{const d=exDate(r.ex[0]);return d?d+(time(r.pr[1])?' '+fmtH(r.pr[1]):''):r.ex[0]==='0'?'Sin examen':'Por confirmar'};
+  const rs=[...lastRs].sort((a,b)=>semKey(mparts(a.malla.find(m=>mparts(m)[0]===p)||'')[1])-semKey(mparts(b.malla.find(m=>mparts(m)[0]===p)||'')[1])||menDe(a).localeCompare(menDe(b),'es')||nom(a).localeCompare(nom(b),'es')||(+a.sec||0)-(+b.sec||0));
+  const head=['Semestre','Mención','Código','Curso','Sección','NRC','Créditos','Profesor','Clase 1','Clase 2','Ayudantía','Prueba','Examen'].concat(p==='EAI'?['Articulación']:[]).concat(mn?['Requisitos']:[]);
+  const rows=rs.map(r=>[sem(r),menDe(r),r.sigla||'',String(nom(r)).trim().toUpperCase(),r.sec?(+r.sec||r.sec):'',nT(r.nrc)==='por confirmar'?'Por confirmar':(+r.nrc||r.nrc),r.cr==null?'Por confirmar':r.cr,prof(r.prof1)+(r.prof2?', '+prof(r.prof2):''),ses(r.c1),ses(r.c2),ses(r.ay),pr(r),ex(r)]
+    .concat(p==='EAI'?[r.malla.includes('EAI · Articulación')?'Sí':'']:[]).concat(mn?[r.req?(r.req.length?r.req.join(', '):'Sin requisitos'):'']:[]));
+  const widths=[16,16,11,40,8,9,9,30,20,20,20,20,36].concat(p==='EAI'?[12]:[]).concat(mn?[34]:[]);
+  const title=`Programación 2027 1er semestre · ${pnom(p)}${sv?' · '+semLab(sv==='__sin'?'':sv):''}`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(xlsx(title,head,rows,widths));
+  a.download=`Programacion 2027-1 - ${pnom(p)}${sv&&sv!=='__sin'?' - '+semLab(sv):''}.xlsx`.replace(/[\\/:*?"<>|]/g,'-');
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)});
 function render(){document.getElementById('acts').hidden=!sel.length;document.getElementById('pmalla').textContent=PNOM[sm.value]||'';const l=items();drawGrid(l);drawTopes(l);drawCards(l);drawChips();drawPick();save()}
 let msgLocked=false;const setMsg=t=>{document.getElementById('msg').textContent=t};
 document.getElementById('chips').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;sel=sel.filter(n=>n!==b.dataset.n);setMsg('');render()});
