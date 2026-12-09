@@ -97,6 +97,10 @@ h3{color:var(--blue);font-size:17px;margin:18px 0 10px}h2+h3{margin-top:4px}
 a{color:var(--blue)}
 .foot{color:var(--mut);font-size:13px;margin-top:32px}
 @media(max-width:600px){.logo{height:34px}}
+.links a.btn{background:var(--band);color:#fff;border-color:var(--band);display:flex;align-items:center;gap:12px;padding:14px 18px}
+.links a.btn:hover{background:var(--blue)}
+.links a.btn::after{content:"→";margin-left:auto;font-size:20px}
+.links a.btn small{display:block;margin:2px 0 0;font-size:13px;font-weight:500;color:#fff;opacity:.85}
 </style>
 </head>
 <body>
@@ -105,6 +109,7 @@ a{color:var(--blue)}
   <h1>Toma de Ramos · 1er semestre 2027</h1>
   <p>Información importante para la inscripción de asignaturas.</p>
 </div></header>
+
 
 <main><div class="wrap">
   <h2>Fecha de toma de ramos</h2>
@@ -124,9 +129,9 @@ a{color:var(--blue)}
   <h2>Antes de inscribir</h2>
   <h3>Revisa</h3>
   <div class="cards">
-    <div class="card"><b>Planifica tu malla</b>Revisa tu avance curricular.</div>
-    <div class="card"><b>Prerrequisitos</b>Verifica que los cumplas.</div>
-    <div class="card"><b>Evaluaciones</b>Evita topes.</div>
+    <div class="card"><b>Planifica tu malla</b>Antes de elegir tus ramos, revisa en <strong>Banner MiUandes → Cumplimiento de malla</strong> qué asignaturas ya aprobaste y cuáles te faltan.</div>
+    <div class="card"><b>Prerrequisitos</b>Verifica que cumples los prerrequisitos de cada curso antes de inscribirlo; si no los cumples, el sistema no te permitirá tomarlo.</div>
+    <div class="card"><b>Evaluaciones</b>Verifica que las fechas de pruebas y exámenes de tus cursos no coincidan; de lo contrario, no podrás inscribirlos.</div>
     <div class="card"><b>Asignaturas reprobadas</b>Deben inscribirse nuevamente.</div>
     <div class="card"><b>Aranceles y biblioteca</b>Revisa previamente que aranceles y deudas con biblioteca estén al día.</div>
     <div class="card ancha"><b>Carga académica</b>
@@ -158,10 +163,10 @@ a{color:var(--blue)}
   </div>
   <div class="paneles" aria-live="polite">
     <div class="panel vacio">Elige tu malla arriba para ver tus links y avisos.</div>
-    <div class="panel" data-m="MN" hidden><p class="ph">Información académica para <b>Malla nueva · Ingeniería Comercial</b></p><ul class="links"><li class="grupo"><b class="gt">Facultad de Ciencias Económicas y Empresariales</b><ul><li><a href="https://uandesfcee.github.io/Asignaturas202710/?malla=MN">Programación Académica 2027</a></li></ul></li><li class="grupo"><b class="gt">Centro de Estudios Generales</b><p class="gn">En Malla nueva solo debes revisar los Optativos Teológicos. Los demás programas del CEG (PEG) no aplican para tu malla.</p><ul><li><a href="https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/">Optativos Teológicos</a></li></ul></li><li class="grupo"><b class="gt">Minors</b><ul><li><span>Programación de Minors</span></li></ul></li></ul></div>
-    <div class="panel" data-m="MA" hidden><p class="ph">Información académica para <b>Malla antigua · Ingeniería Comercial</b></p><ul class="links"><li class="grupo"><b class="gt">Facultad de Ciencias Económicas y Empresariales</b><ul><li><a href="https://uandesfcee.github.io/Asignaturas202710/?malla=MA">Programación Académica 2027</a></li><li><span>Optativos Pregrado y Magíster</span></li></ul></li><li class="grupo"><b class="gt">Centro de Estudios Generales</b><ul><li><a href="https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/">Optativos Teológicos y PEG</a></li></ul></li><li class="grupo"><b class="gt">Minors</b><ul><li><span>Programación de Minors</span></li></ul></li></ul><div class="card"><b>Optativos de Magíster</b>Deben corresponder a tu mención.</div></div>
-    <div class="panel" data-m="IB" hidden><p class="ph">Información académica para <b>Int. Business</b></p><ul class="links"><li class="grupo"><b class="gt">Facultad de Ciencias Económicas y Empresariales</b><ul><li><a href="https://uandesfcee.github.io/Asignaturas202710/?malla=EAI">Programación Académica 2027</a></li></ul></li><li class="grupo"><b class="gt">Centro de Estudios Generales</b><ul><li><a href="https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/">Optativos Teológicos y PEG</a></li></ul></li><li class="grupo"><b class="gt">Minors</b><ul><li><span>Programación de Minors</span></li></ul></li></ul></div>
-    <div class="panel" data-m="AR" hidden><p class="ph">Información académica para <b>Int. Business · Articulación con Ing. Comercial</b></p><ul class="links"><li class="grupo"><b class="gt">Facultad de Ciencias Económicas y Empresariales</b><ul><li><a href="https://uandesfcee.github.io/Asignaturas202710/?malla=EAC">Programación Académica 2027</a></li></ul></li></ul></div>
+    <div class="panel" data-m="MN" hidden><p class="ph">Información académica para <b>Malla nueva · Ingeniería Comercial</b></p><ul class="links"><li class="grupo"><b class="gt">Facultad de Ciencias Económicas y Empresariales</b><ul><li><a class="btn" href="https://uandesfcee.github.io/Asignaturas202710/?malla=MN"><b>Programación Académica 2027<small>Ver horarios y NRC de Malla nueva</small></b></a></li></ul></li><li class="grupo"><b class="gt">Centro de Estudios Generales</b><p class="gn">En Malla nueva solo debes revisar los Optativos Teológicos. Los demás programas del CEG (PEG) no aplican para tu malla.</p><ul><li><a href="https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/">Optativos Teológicos</a></li></ul></li><li class="grupo"><b class="gt">Minors</b><ul><li><span>Programación de Minors</span></li></ul></li></ul></div>
+    <div class="panel" data-m="MA" hidden><p class="ph">Información académica para <b>Malla antigua · Ingeniería Comercial</b></p><ul class="links"><li class="grupo"><b class="gt">Facultad de Ciencias Económicas y Empresariales</b><ul><li><a class="btn" href="https://uandesfcee.github.io/Asignaturas202710/?malla=MA"><b>Programación Académica 2027<small>Ver horarios y NRC de Malla antigua</small></b></a></li><li><span>Optativos Pregrado y Magíster</span></li></ul></li><li class="grupo"><b class="gt">Centro de Estudios Generales</b><ul><li><a href="https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/">Optativos Teológicos y PEG</a></li></ul></li><li class="grupo"><b class="gt">Minors</b><ul><li><span>Programación de Minors</span></li></ul></li></ul><div class="card"><b>Optativos de Magíster</b>Deben corresponder a tu mención.</div></div>
+    <div class="panel" data-m="IB" hidden><p class="ph">Información académica para <b>Int. Business</b></p><ul class="links"><li class="grupo"><b class="gt">Facultad de Ciencias Económicas y Empresariales</b><ul><li><a class="btn" href="https://uandesfcee.github.io/Asignaturas202710/?malla=EAI"><b>Programación Académica 2027<small>Ver horarios y NRC de Int. Business</small></b></a></li></ul></li><li class="grupo"><b class="gt">Centro de Estudios Generales</b><ul><li><a href="https://www.uandes.cl/universidad/centro-de-estudios-generales/programas-de-estudios-generales/">Optativos Teológicos y PEG</a></li></ul></li><li class="grupo"><b class="gt">Minors</b><ul><li><span>Programación de Minors</span></li></ul></li></ul></div>
+    <div class="panel" data-m="AR" hidden><p class="ph">Información académica para <b>Int. Business · Articulación con Ing. Comercial</b></p><ul class="links"><li class="grupo"><b class="gt">Facultad de Ciencias Económicas y Empresariales</b><ul><li><a class="btn" href="https://uandesfcee.github.io/Asignaturas202710/?malla=EAC"><b>Programación Académica 2027<small>Ver horarios y NRC de Articulación</small></b></a></li></ul></li></ul></div>
   </div>
 
   <h2>Durante la inscripción</h2>
