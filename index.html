@@ -162,6 +162,8 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
 .tbar{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 16px}
 .volver{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:#fff;color:#243746;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;margin-bottom:12px}
 .volver:hover{background:#e9edf1}.volver:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.actb{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:light-dark(#fde8ea,#4a1a20);color:light-dark(#8A001A,#ffd0d6);font-size:11.5px;font-weight:700;vertical-align:middle}
+.act{display:block;color:light-dark(#8A001A,#ff9aa8);font-size:12.5px;font-weight:700;white-space:nowrap}
 .art{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:light-dark(#e6edf5,#24364a);color:light-dark(#243746,#cfe0f2);font-size:11.5px;font-weight:700;vertical-align:middle;letter-spacing:.02em}
 </style>
 </head>
@@ -198,7 +200,7 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
     </div>
     <div id="cards"></div>
   </div>
-  <p class="foot">Horario sujeto a cambios. Actualizado: 10-12-2026 11:38.</p>
+  <p class="foot">Horario sujeto a cambios. Actualizado: 10-12-2026 16:35.</p>
 </section>
 
 <script>
@@ -253,7 +255,7 @@ function drawCards(list){const c=document.getElementById('cards');
   if(!sel.length){c.innerHTML='';return}
   const rs=sel.flatMap((n,i)=>(byNrc[n]||[]).map(r=>({n,i,r})));
   const tot=rs.reduce((t,x)=>t+(x.r.cr||0),0),falta=rs.filter(x=>x.r.cr==null).length;
-  c.innerHTML=`<h2>Cursos escogidos</h2><ul>${rs.map(({n,i,r})=>`<li style="--k:${col(n,i)}"><div class="cn"><span><b class="cnom">${esc(nomTxt(r))}</b>${codH(r)}${reqH(r)}</span><span class="nr"><b>NRC ${esc(nT(n))}</b><em>${r.cr==null?'CR por confirmar':esc(r.cr)+' CR'}</em></span></div><div class="ex">${prTxt(r)}</div><div class="ex">${exTxt(r)}</div></li>`).join('')}</ul>
+  c.innerHTML=`<h2>Cursos escogidos</h2><ul>${rs.map(({n,i,r})=>`<li style="--k:${col(n,i)}"><div class="cn"><span><b class="cnom">${esc(nomTxt(r))}</b>${codH(r)}${reqH(r)}</span><span class="nr"><b>NRC ${esc(nT(n))}</b><em>${r.cr==null?'CR por confirmar':esc(r.cr)+' CR'}</em></span></div><div class="ex">${prTxt(r)}</div><div class="ex">${exTxt(r)}</div>${r.act?`<div class="act">Horario actualizado al ${esc(r.act)}</div>`:''}</li>`).join('')}</ul>
   <p class="tot">Total: <b>${tot} créditos</b>${falta?` <small>(${falta===1?'1 curso sin':falta+' cursos sin'} créditos informados)</small>`:''}</p>`}
 function drawChips(){document.getElementById('chips').innerHTML=sel.map((n,i)=>`<span class="chip"><i style="background:${col(n,i)}"></i>${esc(/^PC\d/.test(n)?((byNrc[n]||[{}])[0].sigla||'')+' (NRC por confirmar)':n)}<button type="button" data-n="${esc(n)}" aria-label="Quitar NRC ${esc(n)}">×</button></span>`).join('')}
 const ps=document.getElementById('ps'),sm=document.getElementById('sm'),pf=document.getElementById('pf');
@@ -272,7 +274,7 @@ const tipH=x=>{const r=x.r,rq=reqTxt(r);return `<b>${esc(nomTxt(r))}</b>`+
   `<dl><dt>Código</dt><dd>${esc(r.sigla||'—')}</dd><dt>NRC</dt><dd>${esc(nT(x.n))}</dd>`+
   `<dt>Profesor</dt><dd>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</dd>`+
   (rq?`<dt>Requisitos</dt><dd>${esc(rq.replace(/^Requisitos: /,''))}</dd>`:'')+
-  `<dt>${esc(x.lab)}</dt><dd>${esc(cap(DAYS[x.d]))} ${esc(fmtH(x.h))}</dd></dl>`};
+  `<dt>${esc(x.lab)}</dt><dd>${esc(cap(DAYS[x.d]))} ${esc(fmtH(x.h))}</dd>`+(r.act?`<dt>Actualizado</dt><dd>${esc(r.act)}</dd>`:'')+`</dl>`};
 const nomTxt=r=>{const p=r.nom[sm.value]?sm.value:Object.keys(r.nom)[0],m=(r.men||{})[p];return String(nom(r)).trim().toUpperCase()+(m?' – Mención '+m:'')};
 const dshort=(r,k='cl')=>sessions(r).filter(s=>s.k===k).map(s=>cap(s.d).slice(0,3)+' '+(fmtH(s.h).split('–')[0])).join(' · ');
 let lastRs=[];
@@ -290,9 +292,9 @@ function drawPick(){const p=sm.value,box=document.getElementById('pick');box.hid
   const groups=new Map();for(const r of rs){const k=nomTxt(r)+'|'+(r.sigla||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r)}
   const nomB=r=>String(nom(r)).trim().toUpperCase();
   const gHTML=([k,L],inM)=>{const open=openG.has(k)||!!f,ns=L.filter(r=>sel.includes(r.nrc)).length,r0=L[0];
-    return `<tbody class="grp${open?' open':''}${inM?' inm':''}"><tr class="gh2"><td colspan="4"><button type="button" class="gt" data-g="${esc(k)}" aria-expanded="${open}"><span class="car" aria-hidden="true"></span><span class="gtx"><b class="cnom">${esc(inM?nomB(r0):nomTxt(r0))}</b>${codH(r0)}${p==='EAI'&&r0.malla.includes('EAI · Articulación')?'<span class="art">Articulación</span>':''}${reqH(r0)}</span><span class="gct">${L.length} NRC${ns?` · <em>${ns} marcado${ns>1?'s':''}</em>`:''}</span></button></td></tr>`+
+    return `<tbody class="grp${open?' open':''}${inM?' inm':''}"><tr class="gh2"><td colspan="4"><button type="button" class="gt" data-g="${esc(k)}" aria-expanded="${open}"><span class="car" aria-hidden="true"></span><span class="gtx"><b class="cnom">${esc(inM?nomB(r0):nomTxt(r0))}</b>${codH(r0)}${p==='EAI'&&r0.malla.includes('EAI · Articulación')?'<span class="art">Articulación</span>':''}${L.some(r=>r.act)?'<span class="actb">Horario actualizado</span>':''}${reqH(r0)}</span><span class="gct">${L.length} NRC${ns?` · <em>${ns} marcado${ns>1?'s':''}</em>`:''}</span></button></td></tr>`+
     (open?L.map(r=>{const on=sel.includes(r.nrc);
-    return `<tr class="${on?'on':''}"><td><button type="button" class="sec" data-n="${esc(r.nrc)}" aria-pressed="${on}" aria-label="${on?'Quitar':'Agregar'} NRC ${esc(r.nrc)}">${on?'✓':'+'}</button></td><td class="nn"><span class="lb">NRC</span>${esc(nT(r.nrc))}</td><td><span class="lb">Profesor</span>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</td><td class="hh"><span class="lb">Clases</span>${esc(dshort(r)||'Por confirmar')}${dshort(r,'ay')?`<small class="ayl">Ayudantía: ${esc(dshort(r,'ay'))}</small>`:''}</td></tr>`}).join(''):'')+'</tbody>'};
+    return `<tr class="${on?'on':''}"><td><button type="button" class="sec" data-n="${esc(r.nrc)}" aria-pressed="${on}" aria-label="${on?'Quitar':'Agregar'} NRC ${esc(r.nrc)}">${on?'✓':'+'}</button></td><td class="nn"><span class="lb">NRC</span>${esc(nT(r.nrc))}</td><td><span class="lb">Profesor</span>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</td><td class="hh"><span class="lb">Clases</span>${esc(dshort(r)||'Por confirmar')}${dshort(r,'ay')?`<small class="ayl">Ayudantía: ${esc(dshort(r,'ay'))}</small>`:''}${r.act?`<small class="act">Horario actualizado al ${esc(r.act)}</small>`:''}</td></tr>`}).join(''):'')+'</tbody>'};
   const all=[...groups],sinM=all.filter(([,L])=>!menDe(L[0])),porM=new Map();
   for(const g of all){const m=menDe(g[1][0]);if(m){if(!porM.has(m))porM.set(m,[]);porM.get(m).push(g)}}
   let html=sinM.map(g=>gHTML(g,false)).join('');
@@ -375,10 +377,10 @@ document.getElementById('xl').addEventListener('click',()=>{const p=sm.value;if(
   const pr=r=>{const d=r.pr[0];return !d||d==='NO TIENE'?'No tiene':cap(d)+(time(r.pr[1])?' '+fmtH(r.pr[1]):'')};
   const ex=r=>{const d=exDate(r.ex[0]);return d?d+(time(r.pr[1])?' '+fmtH(r.pr[1]):''):r.ex[0]==='0'?'Sin examen':'Por confirmar'};
   const rs=[...lastRs].sort((a,b)=>semKey(mparts(a.malla.find(m=>mparts(m)[0]===p)||'')[1])-semKey(mparts(b.malla.find(m=>mparts(m)[0]===p)||'')[1])||menDe(a).localeCompare(menDe(b),'es')||nom(a).localeCompare(nom(b),'es')||(+a.sec||0)-(+b.sec||0));
-  const head=['Semestre','Mención','Código','Curso','Sección','NRC','Créditos','Profesor','Clase 1','Clase 2','Ayudantía','Prueba','Examen'].concat(p==='EAI'?['Articulación']:[]).concat(mn?['Requisitos']:[]);
-  const rows=rs.map(r=>[sem(r),menDe(r),r.sigla||'',String(nom(r)).trim().toUpperCase(),r.sec?(+r.sec||r.sec):'',nT(r.nrc)==='por confirmar'?'Por confirmar':(+r.nrc||r.nrc),r.cr==null?'Por confirmar':r.cr,prof(r.prof1)+(r.prof2?', '+prof(r.prof2):''),ses(r.c1),ses(r.c2),ses(r.ay),pr(r),ex(r)]
+  const head=['Semestre','Mención','Código','Curso','Sección','NRC','Créditos','Profesor','Clase 1','Clase 2','Ayudantía','Prueba','Examen','Horario actualizado'].concat(p==='EAI'?['Articulación']:[]).concat(mn?['Requisitos']:[]);
+  const rows=rs.map(r=>[sem(r),menDe(r),r.sigla||'',String(nom(r)).trim().toUpperCase(),r.sec?(+r.sec||r.sec):'',nT(r.nrc)==='por confirmar'?'Por confirmar':(+r.nrc||r.nrc),r.cr==null?'Por confirmar':r.cr,prof(r.prof1)+(r.prof2?', '+prof(r.prof2):''),ses(r.c1),ses(r.c2),ses(r.ay),pr(r),ex(r),r.act||'']
     .concat(p==='EAI'?[r.malla.includes('EAI · Articulación')?'Sí':'']:[]).concat(mn?[r.req?(r.req.length?r.req.join(', '):'Sin requisitos'):'']:[]));
-  const widths=[16,16,11,40,8,9,9,30,20,20,20,20,36].concat(p==='EAI'?[12]:[]).concat(mn?[34]:[]);
+  const widths=[16,16,11,40,8,9,9,30,20,20,20,20,36,14].concat(p==='EAI'?[12]:[]).concat(mn?[34]:[]);
   const title=`Programación 2027 1er semestre · ${pnom(p)}${sv?' · '+semLab(sv==='__sin'?'':sv):''}`;
   const a=document.createElement('a');a.href=URL.createObjectURL(xlsx(title,head,rows,widths));
   a.download=`Programacion 2027-1 - ${pnom(p)}${sv&&sv!=='__sin'?' - '+semLab(sv):''}.xlsx`.replace(/[\\/:*?"<>|]/g,'-');
