@@ -200,7 +200,7 @@ select:disabled{opacity:.6}select:focus-visible,input:focus-visible{outline:3px 
     </div>
     <div id="cards"></div>
   </div>
-  <p class="foot">Horario sujeto a cambios. Actualizado: 10-12-2026 17:53.</p>
+  <p class="foot">Horario sujeto a cambios. Actualizado: 10-12-2026 18:18.</p>
 </section>
 
 <script>
@@ -268,16 +268,16 @@ const MCOL={'estrategia':'--m-estrategia','macro y finanzas':'--m-macro','market
 const menN=n=>(byNrc[n]||[]).map(menDe).find(Boolean);
 function col(n){const m=menN(n);if(m)return `var(${MCOL[m.toLowerCase()]||'--m-otra'})`;const k=sel.filter(x=>!menN(x)).indexOf(n);return `var(${COLORS[Math.max(k,0)%COLORS.length]})`}
 const reqTxt=r=>sm.value==='MN'&&r.req?(r.req.length?'Requisitos: '+r.req.join(', '):'Sin requisitos'):'';
-const camTxt=c=>`${c.t} actualizad${c.t==='Examen'?'o':'a'} al ${c.f} · antes: ${c.a}`;
+const camN={Clase:'clases','Ayudantía':'ayudantía',Examen:'examen'};const camTxt=c=>`Cambio de ${camN[c.t]||c.t.toLowerCase()} al ${c.f}`;
 const camH=(r,tag)=>(r.cam||[]).map(c=>`<${tag} class="act">${esc(camTxt(c))}</${tag}>`).join('');
-const camB=L=>{const t=[...new Set(L.flatMap(r=>(r.cam||[]).map(c=>c.t)))];return t.length?`<span class="actb">Cambio: ${esc(t.join(', ').toLowerCase())}</span>`:''};
+const camB=L=>{const t=[...new Set(L.flatMap(r=>(r.cam||[]).map(c=>c.t)))];return t.length?`<span class="actb">Cambio de ${esc(t.map(x=>camN[x]||x.toLowerCase()).join(', ').replace(/, ([^,]*)$/,' y $1'))}</span>`:''};
 const reqH=r=>reqTxt(r)?`<span class="rq">${esc(reqTxt(r))}</span>`:'';
 const codH=r=>r.sigla?` <span class="cod">${esc(r.sigla)}</span>`:'';
 const tipH=x=>{const r=x.r,rq=reqTxt(r);return `<b>${esc(nomTxt(r))}</b>`+
   `<dl><dt>Código</dt><dd>${esc(r.sigla||'—')}</dd><dt>NRC</dt><dd>${esc(nT(x.n))}</dd>`+
   `<dt>Profesor</dt><dd>${esc(prof(r.prof1))}${r.prof2?', '+esc(prof(r.prof2)):''}</dd>`+
   (rq?`<dt>Requisitos</dt><dd>${esc(rq.replace(/^Requisitos: /,''))}</dd>`:'')+
-  `<dt>${esc(x.lab)}</dt><dd>${esc(cap(DAYS[x.d]))} ${esc(fmtH(x.h))}</dd>`+(r.cam||[]).map(c=>`<dt>Cambio ${esc(c.t.toLowerCase())}</dt><dd>${esc(c.f)} · antes: ${esc(c.a)}</dd>`).join('')+`</dl>`};
+  `<dt>${esc(x.lab)}</dt><dd>${esc(cap(DAYS[x.d]))} ${esc(fmtH(x.h))}</dd>`+(r.cam||[]).map(c=>`<dt>Cambio</dt><dd>${esc(camTxt(c).replace(/^Cambio de /,'').replace(' al ',' · '))}</dd>`).join('')+`</dl>`};
 const nomTxt=r=>{const p=r.nom[sm.value]?sm.value:Object.keys(r.nom)[0],m=(r.men||{})[p];return String(nom(r)).trim().toUpperCase()+(m?' – Mención '+m:'')};
 const dshort=(r,k='cl')=>sessions(r).filter(s=>s.k===k).map(s=>cap(s.d).slice(0,3)+' '+(fmtH(s.h).split('–')[0])).join(' · ');
 let lastRs=[];
@@ -381,9 +381,9 @@ document.getElementById('xl').addEventListener('click',()=>{const p=sm.value;if(
   const ex=r=>{const d=exDate(r.ex[0]);return d?d+(time(r.pr[1])?' '+fmtH(r.pr[1]):''):r.ex[0]==='0'?'Sin examen':'Por confirmar'};
   const rs=[...lastRs].sort((a,b)=>semKey(mparts(a.malla.find(m=>mparts(m)[0]===p)||'')[1])-semKey(mparts(b.malla.find(m=>mparts(m)[0]===p)||'')[1])||menDe(a).localeCompare(menDe(b),'es')||nom(a).localeCompare(nom(b),'es')||(+a.sec||0)-(+b.sec||0));
   const head=['Semestre','Mención','Código','Curso','Sección','NRC','Créditos','Profesor','Clase 1','Clase 2','Ayudantía','Prueba','Examen','Cambios'].concat(p==='EAI'?['Articulación']:[]).concat(mn?['Requisitos']:[]);
-  const rows=rs.map(r=>[sem(r),menDe(r),r.sigla||'',String(nom(r)).trim().toUpperCase(),r.sec?(+r.sec||r.sec):'',nT(r.nrc)==='por confirmar'?'Por confirmar':(+r.nrc||r.nrc),r.cr==null?'Por confirmar':r.cr,prof(r.prof1)+(r.prof2?', '+prof(r.prof2):''),ses(r.c1),ses(r.c2),ses(r.ay),pr(r),ex(r),(r.cam||[]).map(c=>`${c.t} actualizada al ${c.f} (antes: ${c.a})`.replace('Examen actualizada','Examen actualizado')).join('\n')]
+  const rows=rs.map(r=>[sem(r),menDe(r),r.sigla||'',String(nom(r)).trim().toUpperCase(),r.sec?(+r.sec||r.sec):'',nT(r.nrc)==='por confirmar'?'Por confirmar':(+r.nrc||r.nrc),r.cr==null?'Por confirmar':r.cr,prof(r.prof1)+(r.prof2?', '+prof(r.prof2):''),ses(r.c1),ses(r.c2),ses(r.ay),pr(r),ex(r),(r.cam||[]).map(camTxt).join('\n')]
     .concat(p==='EAI'?[r.malla.includes('EAI · Articulación')?'Sí':'']:[]).concat(mn?[r.req?(r.req.length?r.req.join(', '):'Sin requisitos'):'']:[]));
-  const widths=[16,16,11,40,8,9,9,30,20,20,20,20,36,44].concat(p==='EAI'?[12]:[]).concat(mn?[34]:[]);
+  const widths=[16,16,11,40,8,9,9,30,20,20,20,20,36,30].concat(p==='EAI'?[12]:[]).concat(mn?[34]:[]);
   const title=`Programación 2027 1er semestre · ${pnom(p)}${sv?' · '+semLab(sv==='__sin'?'':sv):''}`;
   const a=document.createElement('a');a.href=URL.createObjectURL(xlsx(title,head,rows,widths));
   a.download=`Programacion 2027-1 - ${pnom(p)}${sv&&sv!=='__sin'?' - '+semLab(sv):''}.xlsx`.replace(/[\\/:*?"<>|]/g,'-');
