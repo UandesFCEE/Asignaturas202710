@@ -126,6 +126,12 @@ a{color:var(--blue)}
 .aviso{display:flex;gap:12px;align-items:flex-start;background:light-dark(#fff8e6,#2b2410);border:1px solid #F2A900;border-left:5px solid #F2A900;border-radius:12px;padding:12px 16px;margin:4px 0 14px}
 .aviso .ico{width:24px;height:24px;flex:none;margin-top:1px}
 .aviso p{margin:0;font-size:15.5px;line-height:1.5}
+.aviso.cam{display:block}.aviso.cam .ah{display:flex;gap:12px;align-items:flex-start}
+.aviso.cam .desp{margin-top:10px}.aviso.cam .desp summary{background:var(--bg);font-size:15.5px;min-height:40px;padding:8px 14px}
+.caml{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.caml li{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:15px}
+.caml .cod{color:var(--mut);font-size:13px;font-weight:600}.caml .tc{display:block;color:light-dark(#8A001A,#ff9aa8);font-weight:700;font-size:14px}
+.caml small{display:block;color:var(--mut);font-size:13px}
 </style>
 </head>
 <body>
@@ -177,6 +183,7 @@ a{color:var(--blue)}
   </div>
 
   <h2>Programación Académica</h2>
+  <div class="aviso cam"><div class="ah"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.5 21h21L12 2.5z" fill="#F2A900"/><path d="M12 9v5.5" stroke="#1d1d1d" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.6" r="1.3" fill="#1d1d1d"/></svg><p><b>Cambios en la programación</b> (actualizado al 11-12-2026). Revisa si afectan los cursos que vas a inscribir.</p></div><details class="desp"><summary>Ver cambios (9 cursos)</summary><ul class="caml"><li><b>POLÍTICA ECONÓMICA</b> <span class="cod">EAD4212</span><span class="tc">Cambio de créditos: ahora tiene 5 créditos · 11-12-2026</span><small>NRC 8395 · Malla nueva</small></li><li><b>MICROECONOMÍA II</b> <span class="cod">EAC5150</span><span class="tc">Cambio de ayudantía · 11-12-2026</span><small>NRC 8523 · Int. Business</small></li><li><b>MICROECONOMIA II</b> <span class="cod">ECN3130</span><span class="tc">Cambio de ayudantía · 11-12-2026</span><small>NRC 6331 · Malla antigua</small></li><li><b>FINANZAS</b> <span class="cod">EAD2240</span><span class="tc">Cambio de examen · 11-12-2026</span><small>NRC 8371 · Malla nueva</small></li><li><b>ANALISIS FINANCIERO</b> <span class="cod">ADM2130</span><span class="tc">Cambio de examen · 11-12-2026</span><small>NRC 6087 · Malla antigua</small></li><li><b>GRANDES LIBROS</b> <span class="cod">CEG2085</span><span class="tc">Cambio de clases · 10-12-2026</span><small>NRC 8463, 8464 · Malla nueva</small></li><li><b>ESTRATEGIA PARA LOS NEGOCIOS</b> <span class="cod">EAD3220</span><span class="tc">Cambio de ayudantía · 10-12-2026</span><small>NRC 8367, 8368, 8535, 8538 · Malla nueva</small></li><li><b>ESTRATEGIA COMPETITIVA</b> <span class="cod">ADM4120</span><span class="tc">Cambio de ayudantía · 10-12-2026</span><small>NRC 6222, 8369, 8536, 8537 · Malla antigua</small></li><li><b>ANALISIS FINANCIERO PARA LA TOMA DE DECISIONES</b> <span class="cod">EAD3243</span><span class="tc">Cambio de ayudantía y examen · 10-12-2026</span><small>NRC 8500, 8501 · Malla nueva</small></li></ul></details></div>
   <p class="intro">Elige tu malla para ver la información académica que te corresponde.</p>
   <div class="carreras" role="group" aria-label="Elige tu malla">
     <div class="carrera"><span class="et">Ingeniería Comercial</span><div class="mallas">
